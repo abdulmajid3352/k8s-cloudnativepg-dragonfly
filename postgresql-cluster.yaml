@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg
+  namespace: demo
+spec:
+  instances: 1
+  storage:
+    size: 1Gi
+  bootstrap:
+    initdb:
+      database: appdb
+      owner: appuser
+      secret:
+        name: pg-appuser
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pg-appuser
+  namespace: demo
+type: kubernetes.io/basic-auth
+stringData:
+  username: appuser
+  password: apppass

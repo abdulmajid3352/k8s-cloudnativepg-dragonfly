@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-api
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-api
+  template:
+    metadata:
+      labels:
+        app: demo-api
+    spec:
+      containers:
+      - name: api
+        image: majid0079/cnpg-dragonflydb-sampleapp:demo-api
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PG_HOST
+          value: "pg-rw"
+        - name: PG_DB
+          value: "appdb"
+        - name: PG_USER
+          valueFrom:
+            secretKeyRef:
+              name: pg-appuser
+              key: username
+        - name: PG_PASS
+          valueFrom:
+            secretKeyRef:
+              name: pg-appuser
+              key: password
+        - name: REDIS_HOST
+          value: "dragonfly"
+        - name: REDIS_PORT
+          value: "6379"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-api
+  namespace: demo
+spec:
+  selector:
+    app: demo-api
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
